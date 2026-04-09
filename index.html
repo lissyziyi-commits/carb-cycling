@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>碳循环减脂计算器</title>
+<link href="https://fonts.font.im/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.12);
+    --glass-shadow: rgba(0,0,0,0.4);
+    --blur: blur(18px);
+    --card-radius: 22px;
+    --accent: #a78bfa;
+    --accent2: #a78bfa;
+    --accent3: #43c6ac;
+    --text: #f0eeff;
+    --text-light: rgba(220,210,255,0.55);
+    --white: #fff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    background: #1a1a1a;
+    padding: 20px 16px 40px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: linear-gradient(135deg, #0d0d0d 0%, #1c1c2e 40%, #2d2d2d 70%, #111111 100%);
+    z-index: -1;
+  }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(127,90,240,0.15) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(80,80,120,0.12) 0%, transparent 50%),
+      radial-gradient(circle at 50% 100%, rgba(60,60,90,0.1) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 0;
+    animation: blobFloat 8s ease-in-out infinite;
+  }
+  .blob1 { width: 300px; height: 300px; background: #3a2060; top: -80px; left: -80px; animation-delay: 0s; }
+  .blob2 { width: 250px; height: 250px; background: #1a1a3a; bottom: 100px; right: -60px; animation-delay: 3s; }
+  .blob3 { width: 200px; height: 200px; background: #2a2a2a; top: 40%; left: 30%; animation-delay: 5s; }
+
+  @keyframes blobFloat {
+    0%,100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-20px) scale(1.05); }
+  }
+
+  .container { max-width: 480px; margin: 0 auto; position: relative; z-index: 1; }
+
+  /* Header */
+  .header { text-align: center; margin-bottom: 24px; animation: fadeDown .6s ease both; }
+  .header-icon {
+    width: 72px; height: 72px; margin: 0 auto 12px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: var(--blur);
+    border-radius: 24px;
+    border: 1.5px solid rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .header h1 { font-size: 26px; font-weight: 900; color: var(--text); letter-spacing: -0.5px; }
+  .header p { font-size: 14px; color: var(--text-light); margin-top: 4px; font-weight: 600; }
+
+  /* Glass Card */
+  .glass-card {
+    background: var(--glass);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1.5px solid var(--glass-border);
+    border-radius: var(--card-radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 32px var(--glass-shadow);
+    animation: fadeUp .5s ease both;
+  }
+
+  .card-title {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 15px; font-weight: 800; color: var(--text);
+    margin-bottom: 14px;
+  }
+  .card-title .icon-pill {
+    width: 30px; height: 30px; border-radius: 10px;
+    background: rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  /* Input fields */
+  .input-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .input-group label {
+    font-size: 12px; font-weight: 700; color: var(--text-light);
+    display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: .5px;
+  }
+  .input-group input {
+    width: 100%; padding: 10px 12px;
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+    font-size: 16px; font-weight: 700; color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    transition: all .2s;
+  }
+  .input-group input::placeholder { color: rgba(200,190,255,0.25); font-weight: 600; }
+  .input-group input:focus { outline: none; border-color: var(--accent2); background: rgba(255,255,255,0.12); box-shadow: 0 0 0 3px rgba(167,139,250,0.2); }
+
+  /* Chip select */
+  .chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    flex: 1; min-width: 0;
+    padding: 9px 10px;
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    font-size: 13px; font-weight: 700; color: var(--text-light);
+    cursor: pointer; text-align: center;
+    transition: all .2s;
+    line-height: 1.3;
+  }
+  .chip .chip-icon { font-size: 18px; display: block; margin-bottom: 2px; }
+  .chip .chip-sub { font-size: 10px; font-weight: 600; opacity: .7; display: block; margin-top: 2px; }
+  .chip.active {
+    background: rgba(167,139,250,0.18);
+    border-color: var(--accent2);
+    color: #c4b5fd;
+    box-shadow: 0 4px 16px rgba(167,139,250,0.2);
+    transform: translateY(-1px);
+  }
+  .chip:active { transform: scale(0.96); }
+
+  /* CTA Button */
+  .cta-btn {
+    width: 100%; padding: 16px;
+    background: linear-gradient(135deg, #7f5af0, #ff7eb3);
+    border: none; border-radius: 18px;
+    font-size: 17px; font-weight: 900; color: #fff;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer; margin-top: 8px;
+    box-shadow: 0 8px 24px rgba(127,90,240,0.35);
+    transition: all .2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    letter-spacing: .3px;
+  }
+  .cta-btn:active { transform: scale(0.97); opacity: .9; }
+
+  /* Error */
+  .err-msg { font-size: 13px; color: #f87171; font-weight: 700; text-align: center; margin-top: 8px; display: none; }
+
+  /* Results */
+  .results { display: none; animation: fadeUp .5s ease both; }
+
+  .result-banner {
+    background: linear-gradient(135deg, rgba(100,70,200,0.2), rgba(60,60,100,0.15));
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1.5px solid rgba(255,255,255,0.4);
+    border-radius: var(--card-radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .result-banner .emoji-big { font-size: 48px; margin-bottom: 8px; display: block; animation: bounce .6s ease; }
+  .result-banner h2 { font-size: 18px; font-weight: 900; color: var(--text); }
+  .result-banner p { font-size: 13px; color: var(--text-light); font-weight: 600; margin-top: 4px; }
+
+  /* Macro pills */
+  .macro-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .macro-pill {
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: 18px;
+    padding: 14px 10px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+  .macro-pill .m-icon { font-size: 22px; margin-bottom: 4px; }
+  .macro-pill .m-val { font-size: 22px; font-weight: 900; color: var(--text); line-height: 1; }
+  .macro-pill .m-unit { font-size: 11px; font-weight: 700; color: var(--text-light); }
+  .macro-pill .m-label { font-size: 12px; font-weight: 800; color: var(--text-light); margin-top: 4px; }
+
+  /* Day cards */
+  .day-cards { display: flex; flex-direction: column; gap: 12px; }
+  .day-card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .day-card .dc-icon {
+    width: 52px; height: 52px; flex-shrink: 0;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+  }
+  .dc-high .dc-icon { background: rgba(255,126,179,0.25); }
+  .dc-mid .dc-icon { background: rgba(67,198,172,0.25); }
+  .dc-low .dc-icon { background: rgba(255,180,80,0.25); }
+
+  .dc-info { flex: 1; }
+  .dc-info .dc-title { font-size: 15px; font-weight: 900; color: var(--text); }
+  .dc-info .dc-days { font-size: 12px; font-weight: 700; color: var(--text-light); margin-bottom: 8px; }
+  .dc-macros { display: flex; gap: 8px; }
+  .dc-macro {
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 4px 9px;
+    font-size: 12px; font-weight: 800;
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 52px;
+  }
+  .dc-macro .dv { font-size: 14px; font-weight: 900; color: var(--text); }
+  .dc-macro .dl { font-size: 10px; color: var(--text-light); }
+  .dc-high .dc-macro .dv { color: #f9a8d4; }
+  .dc-mid .dc-macro .dv  { color: #6ee7b7; }
+  .dc-low .dc-macro .dv  { color: #fcd34d; }
+
+  /* Tips card */
+  .tips-card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: var(--card-radius);
+    padding: 18px;
+    margin-top: 16px;
+  }
+  .tips-card .tip-title { font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .tip-item { display: flex; gap: 8px; margin-bottom: 8px; align-items: flex-start; }
+  .tip-item .tip-dot { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .tip-item span { font-size: 13px; font-weight: 600; color: var(--text-light); line-height: 1.5; }
+
+  /* Footer */
+  .footer { text-align: center; margin-top: 24px; font-size: 12px; font-weight: 700; color: rgba(200,190,255,0.25); }
+
+  @keyframes fadeDown { from { opacity:0; transform: translateY(-20px); } to { opacity:1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(24px); } to { opacity:1; transform: translateY(0); } }
+  @keyframes bounce { 0%,100% { transform: scale(1); } 40% { transform: scale(1.25); } 70% { transform: scale(0.95); } }
+
+  .glass-card:nth-child(1) { animation-delay: .05s; }
+  .glass-card:nth-child(2) { animation-delay: .1s; }
+  .glass-card:nth-child(3) { animation-delay: .15s; }
+  .glass-card:nth-child(4) { animation-delay: .2s; }
+  .glass-card:nth-child(5) { animation-delay: .25s; }
+</style>
+</head>
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-icon">🔥</div>
+    <h1>碳循环减脂计算器</h1>
+    <p>科学分配三餐营养 · 告别无效节食</p>
+  </div>
+
+  <!-- Basic Info -->
+  <div class="glass-card">
+    <div class="card-title">
+      <div class="icon-pill">📋</div>
+      基本信息
+    </div>
+    <div class="input-row">
+      <div class="input-group">
+        <label>年龄</label>
+        <input type="number" id="age" placeholder="岁" inputmode="numeric">
+      </div>
+      <div class="input-group">
+        <label>身高 cm</label>
+        <input type="number" id="height" placeholder="cm" inputmode="numeric">
+      </div>
+      <div class="input-group">
+        <label>体重 kg</label>
+        <input type="number" id="weight" placeholder="kg" inputmode="decimal">
+      </div>
+    </div>
+  </div>
+
+  <!-- Gender -->
+  <div class="glass-card">
+    <div class="card-title"><div class="icon-pill">🧬</div>性别</div>
+    <div class="chip-row">
+      <div class="chip active" data-group="gender" data-val="male">
+        <span class="chip-icon">🙋‍♂️</span>男生
+      </div>
+      <div class="chip" data-group="gender" data-val="female">
+        <span class="chip-icon">🙋‍♀️</span>女生
+      </div>
+    </div>
+  </div>
+
+  <!-- Body Type -->
+  <div class="glass-card">
+    <div class="card-title"><div class="icon-pill">💪</div>体质类型</div>
+    <div class="chip-row">
+      <div class="chip active" data-group="body" data-val="ecto">
+        <span class="chip-icon">🐦</span>
+        易瘦外胚
+        <span class="chip-sub">碳水 3g/kg · 脂肪 1g/kg</span>
+      </div>
+      <div class="chip" data-group="body" data-val="endo">
+        <span class="chip-icon">🐻</span>
+        易胖内胚
+        <span class="chip-sub">碳水 2g/kg · 脂肪 0.8g/kg</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Training Level -->
+  <div class="glass-card">
+    <div class="card-title"><div class="icon-pill">🏋️</div>训练经验 / 肌肉量</div>
+    <div class="chip-row">
+      <div class="chip active" data-group="exp" data-val="beginner">
+        <span class="chip-icon">🌱</span>
+        新手
+        <span class="chip-sub">蛋白质 1.2g/kg</span>
+      </div>
+      <div class="chip" data-group="exp" data-val="advanced">
+        <span class="chip-icon">🦾</span>
+        肌肉量较高
+        <span class="chip-sub">蛋白质 1.5g/kg</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Goal -->
+  <div class="glass-card">
+    <div class="card-title"><div class="icon-pill">🎯</div>减脂目标（预期体重 = 当前 ± 5kg）</div>
+    <div class="chip-row">
+      <div class="chip active" data-group="goal" data-val="cut">
+        <span class="chip-icon">📉</span>
+        减重 -5kg
+      </div>
+      <div class="chip" data-group="goal" data-val="maintain">
+        <span class="chip-icon">⚖️</span>
+        维持体重
+      </div>
+      <div class="chip" data-group="goal" data-val="bulk">
+        <span class="chip-icon">📈</span>
+        增重 +5kg
+      </div>
+    </div>
+  </div>
+
+  <button class="cta-btn" onclick="calculate()">
+    <span>✨</span> 生成我的碳循环方案
+  </button>
+  <p class="err-msg" id="err">⚠️ 请填写完整的年龄、身高和体重</p>
+
+  <!-- Results -->
+  <div class="results" id="results">
+
+    <div class="result-banner" style="margin-top:24px">
+      <span class="emoji-big" id="res-emoji">🎉</span>
+      <h2 id="res-title">你的专属碳循环方案</h2>
+      <p id="res-sub">预期体重：—</p>
+    </div>
+
+    <!-- Weekly totals -->
+    <div class="glass-card" style="padding:16px 20px">
+      <div class="card-title"><div class="icon-pill">📊</div>每周营养总量</div>
+      <div class="macro-row">
+        <div class="macro-pill">
+          <div class="m-icon">🍚</div>
+          <div class="m-val" id="r-carb-week">—</div>
+          <div class="m-unit">g / 周</div>
+          <div class="m-label">总碳水</div>
+        </div>
+        <div class="macro-pill">
+          <div class="m-icon">🥑</div>
+          <div class="m-val" id="r-fat-week">—</div>
+          <div class="m-unit">g / 周</div>
+          <div class="m-label">总脂肪</div>
+        </div>
+        <div class="macro-pill">
+          <div class="m-icon">🥩</div>
+          <div class="m-val" id="r-protein">—</div>
+          <div class="m-unit">g / 天</div>
+          <div class="m-label">蛋白质</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day Cards -->
+    <div class="glass-card">
+      <div class="card-title"><div class="icon-pill">📅</div>每日碳循环安排</div>
+      <div class="day-cards">
+
+        <div class="day-card dc-high">
+          <div class="dc-icon">🔥</div>
+          <div class="dc-info">
+            <div class="dc-title">高碳日</div>
+            <div class="dc-days">每周 2 天 · 安排在腿/背大肌群训练日</div>
+            <div class="dc-macros">
+              <div class="dc-macro"><div class="dv" id="d-high-carb">—</div><div class="dl">碳水g</div></div>
+              <div class="dc-macro"><div class="dv" id="d-high-fat">—</div><div class="dl">脂肪g</div></div>
+              <div class="dc-macro"><div class="dv" id="d-high-pro">—</div><div class="dl">蛋白g</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="day-card dc-mid">
+          <div class="dc-icon">🌿</div>
+          <div class="dc-info">
+            <div class="dc-title">中碳日</div>
+            <div class="dc-days">每周 3 天 · 安排在小肌群或轻训日</div>
+            <div class="dc-macros">
+              <div class="dc-macro"><div class="dv" id="d-mid-carb">—</div><div class="dl">碳水g</div></div>
+              <div class="dc-macro"><div class="dv" id="d-mid-fat">—</div><div class="dl">脂肪g</div></div>
+              <div class="dc-macro"><div class="dv" id="d-mid-pro">—</div><div class="dl">蛋白g</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="day-card dc-low">
+          <div class="dc-icon">💧</div>
+          <div class="dc-info">
+            <div class="dc-title">低碳日</div>
+            <div class="dc-days">每周 2 天 · 安排在休息或有氧日</div>
+            <div class="dc-macros">
+              <div class="dc-macro"><div class="dv" id="d-low-carb">—</div><div class="dl">碳水g</div></div>
+              <div class="dc-macro"><div class="dv" id="d-low-fat">—</div><div class="dl">脂肪g</div></div>
+              <div class="dc-macro"><div class="dv" id="d-low-pro">—</div><div class="dl">蛋白g</div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Tips -->
+    <div class="tips-card">
+      <div class="tip-title">💡 使用说明</div>
+      <div class="tip-item"><span class="tip-dot">🍚</span><span>碳水只计算米饭、面条、燕麦等主食，<strong>肉蛋蔬菜的碳水不计入</strong>（牛奶水果要计入）</span></div>
+      <div class="tip-item"><span class="tip-dot">🥩</span><span>蛋白质只计算完全蛋白（肉蛋鱼），<strong>米面菜里的蛋白不计入</strong></span></div>
+      <div class="tip-item"><span class="tip-dot">📆</span><span>以<strong>周为单位</strong>循环，身体需要2-3周适应后效果更佳</span></div>
+      <div class="tip-item"><span class="tip-dot">💧</span><span>每日饮水 <strong>体重(kg) × 35ml</strong>，充足水分加速代谢</span></div>
+    </div>
+
+  </div>
+
+  <div class="footer">© 碳循环减脂计算器 · 数据仅供参考</div>
+
+</div>
+
+<script>
+  const state = { gender: 'male', body: 'ecto', exp: 'beginner', goal: 'cut' };
+
+  document.querySelectorAll('.chip').forEach(c => {
+    c.addEventListener('click', () => {
+      const g = c.dataset.group;
+      document.querySelectorAll(`.chip[data-group="${g}"]`).forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      state[g] = c.dataset.val;
+      const res = document.getElementById('results');
+      if (res.style.display === 'block') calculate();
+    });
+  });
+
+  function calculate() {
+    const age = parseFloat(document.getElementById('age').value);
+    const height = parseFloat(document.getElementById('height').value);
+    const weight = parseFloat(document.getElementById('weight').value);
+    const errEl = document.getElementById('err');
+
+    if (!age || !height || !weight || age < 10 || height < 100 || weight < 20) {
+      errEl.style.display = 'block';
+      return;
+    }
+    errEl.style.display = 'none';
+
+    const offset = state.goal === 'cut' ? -5 : state.goal === 'bulk' ? 5 : 0;
+    const target = weight + offset;
+
+    const carbRate = state.body === 'ecto' ? 3 : 2;
+    const fatRate  = state.body === 'ecto' ? 1 : 0.8;
+    // 女生蛋白质上限1.2g/kg，男生高肌肉量可到1.5g/kg
+    const proRate  = (state.exp === 'advanced' && state.gender === 'male') ? 1.5 : 1.2;
+
+    const weekCarb = Math.round(carbRate * target * 7);
+    const weekFat  = Math.round(fatRate  * target * 7);
+    const dailyPro = Math.round(proRate  * weight);
+
+    const highCarb = Math.round(weekCarb * 0.50 / 2);
+    const highFat  = Math.round(weekFat  * 0.15 / 2);
+    const midCarb  = Math.round(weekCarb * 0.35 / 3);
+    const midFat   = Math.round(weekFat  * 0.35 / 3);
+    const lowCarb  = Math.round(weekCarb * 0.15 / 2);
+    const lowFat   = Math.round(weekFat  * 0.50 / 2);
+
+    document.getElementById('r-carb-week').textContent = weekCarb;
+    document.getElementById('r-fat-week').textContent  = weekFat;
+    document.getElementById('r-protein').textContent   = dailyPro;
+
+    document.getElementById('d-high-carb').textContent = highCarb;
+    document.getElementById('d-high-fat').textContent  = highFat;
+    document.getElementById('d-high-pro').textContent  = dailyPro;
+    document.getElementById('d-mid-carb').textContent  = midCarb;
+    document.getElementById('d-mid-fat').textContent   = midFat;
+    document.getElementById('d-mid-pro').textContent   = dailyPro;
+    document.getElementById('d-low-carb').textContent  = lowCarb;
+    document.getElementById('d-low-fat').textContent   = lowFat;
+    document.getElementById('d-low-pro').textContent   = dailyPro;
+
+    const goalText = state.goal === 'cut' ? `减至约 ${target}kg` : state.goal === 'bulk' ? `增至约 ${target}kg` : `维持 ${target}kg`;
+    const bodyText = state.body === 'ecto' ? '易瘦外胚体质' : '易胖内胚体质';
+    document.getElementById('res-sub').textContent = `${bodyText} · 预期体重 ${goalText}`;
+    document.getElementById('res-emoji').textContent = state.goal === 'cut' ? '🎯' : state.goal === 'bulk' ? '💪' : '⚡';
+    document.getElementById('res-title').textContent = '你的专属碳循环方案';
+
+    const results = document.getElementById('results');
+    results.style.display = 'block';
+    results.style.animation = 'none';
+    void results.offsetWidth;
+    results.style.animation = 'fadeUp .5s ease both';
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+</body>
+</html>
